@@ -1,58 +1,58 @@
-// generated from template 'DocHelperTest.ftl' on 2026-06-08T01:02:21.894+02:00
 package test.org.fugerit.java.demo.venussamplecustomizebyhandler;
 
 import org.fugerit.java.demo.venussamplecustomizebyhandler.DocHelper;
 import org.fugerit.java.demo.venussamplecustomizebyhandler.People;
 
-import org.fugerit.java.doc.base.config.DocConfig;
 import org.fugerit.java.doc.base.process.DocProcessContext;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Arrays;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import lombok.Getter;
-import lombok.AllArgsConstructor;
 
 /**
- * This is a basic example of Fugerit Venus Doc usage,
- * running this junit will :
- * - creates data to be used in document model
- * - renders the 'document.ftl' template
- * - print the result in markdown format
- *
- * For further documentation :
- * https://github.com/fugerit-org/fj-doc
- *
- * NOTE: This is a 'Hello World' style example, adapt it to your scenario, especially :
- * - change the doc handler and the output mode (here a ByteArrayOutputStream buffer is used)
+ * JUnit test to verify the customization of FreeMarker generation
+ * based on the active output handler.
  */
 @Slf4j
 class DocHelperTest {
 
+    private void runTest(DocHelper docHelper, List<People> listPeople, String handlerId, String extension)
+            throws Exception {
+        File targetDir = new File("target");
+        if (!targetDir.exists()) {
+            targetDir.mkdirs();
+        }
+        File file = new File(targetDir, "document_customized." + extension);
+        log.info("Generating customized file for handler '{}': {}", handlerId, file.getAbsolutePath());
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            DocProcessContext context = DocProcessContext.newContext("listPeople", listPeople);
+            docHelper.fullProcessCustom("document", context, handlerId, fos);
+            Assertions.assertTrue(file.exists());
+            Assertions.assertTrue(file.length() > 0);
+            log.info("Successfully generated '{}' (size: {} bytes)", file.getName(), file.length());
+        }
+    }
+
     @Test
     void testDocProcess() throws Exception {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            // creates the doc helper
-            DocHelper docHelper = new DocHelper();
-            // create custom data for the fremarker template 'document.ftl'
-            List<People> listPeople = Arrays.asList(
-                    new People("Luthien", "Tinuviel", "Queen"), new People("Thorin", "Oakshield", "King"));
+        DocHelper docHelper = new DocHelper();
+        List<People> listPeople = Arrays.asList(
+                new People("Luthien", "Tinuviel", "Queen"),
+                new People("Thorin", "Oakshield", "King"),
+                new People("Beren", "Erchamion", "Hero"));
 
-            String chainId = "document";
-            // handler id
-            String handlerId = DocConfig.TYPE_MD;
-            // output generation
-            docHelper.getDocProcessConfig().fullProcess(chainId,
-                    DocProcessContext.newContext("listPeople", listPeople), handlerId, baos);
-            // print the output
-            log.info("{} output : \n{}", handlerId, new String(baos.toByteArray(), StandardCharsets.UTF_8));
-            Assertions.assertNotEquals(0, baos.size());
-        }
+        // Verify generation for all customized types
+        runTest(docHelper, listPeople, "md-ext", "md");
+        runTest(docHelper, listPeople, "html-fm", "html");
+        runTest(docHelper, listPeople, "pdf-fop", "pdf");
+        runTest(docHelper, listPeople, "xlsx-poi", "xlsx");
+        runTest(docHelper, listPeople, "csv-opencsv", "csv");
+        runTest(docHelper, listPeople, "openpdf", "openpdf.pdf");
     }
 
 }
