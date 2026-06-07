@@ -2,6 +2,16 @@
 
 This is a sample project showing how to customize the FreeMarker document generation based on the active output handler type (`docType`) using the [Fugerit Venus Doc](https://github.com/fugerit-org/fj-doc) framework.
 
+This project was initialized using the [fj-doc-maven-plugin:init goal](https://venusdocs.fugerit.org/guide/#maven-plugin-goal-init) with the following command:
+
+```bash
+mvn org.fugerit.java:fj-doc-maven-plugin:8.18.4:init \
+  -DgroupId=org.fugerit.java.demo \
+  -DartifactId=venus-sample-customize-by-handler \
+  -DaddJacoco=true -DaddFormatting=true -DwithCI=github \
+  -Dextensions=base,freemarker,mod-fop,mod-poi,mod-opencsv,mod-openpdf-ext
+```
+
 ## How it works
 
 ### 1. Context Enrichment (Java)
